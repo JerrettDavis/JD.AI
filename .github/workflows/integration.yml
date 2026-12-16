@@ -33,7 +33,7 @@ jobs:
       checks: write
     services:
       ollama:
-        image: ollama/ollama:latest
+        image: mirror.gcr.io/ollama/ollama:latest
         ports:
           - 11434:11434
 
