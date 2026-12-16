@@ -12,6 +12,37 @@ env:
   TEST_RESULTS_DIR: artifacts/test-results
 
 jobs:
+  root-image-smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure Docker mirror
+        run: |
+          printf '[registry."docker.io"]\n  mirrors = ["mirror.gcr.io"]\n' > "$RUNNER_TEMP/buildkitd.toml"
+          docker buildx create --name jdai-root-builder --buildkitd-config "$RUNNER_TEMP/buildkitd.toml" --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1 --use
+          docker buildx inspect --bootstrap
+
+      - name: Build and smoke-test root image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx build --load -t jdai-root:ci .
+          container=$(docker run -d -p 127.0.0.1::15790 jdai-root:ci)
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          port=$(docker port "$container" 15790/tcp | sed 's/.*://')
+          for attempt in $(seq 1 60); do
+            if curl -fsS --max-time 2 "http://127.0.0.1:$port/health"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container"
+          echo "Daemon health endpoint did not become ready" >&2
+          exit 1
+
   pr-checks:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
