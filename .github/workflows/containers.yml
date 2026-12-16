@@ -36,7 +36,8 @@ jobs:
         shell: bash
         run: |
           docker buildx version
-          docker buildx create --name jdai-builder --use || docker buildx use jdai-builder
+          printf '[registry."docker.io"]\n  mirrors = ["mirror.gcr.io"]\n' > "$RUNNER_TEMP/buildkitd.toml"
+          docker buildx create --name jdai-builder --buildkitd-config "$RUNNER_TEMP/buildkitd.toml" --driver-opt image=mirror.gcr.io/moby/buildkit:buildx-stable-1 --use
           docker buildx inspect --bootstrap
 
       - name: Normalize image name
