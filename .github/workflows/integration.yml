@@ -83,6 +83,15 @@ jobs:
             done
           echo "✅ Embedding model ready"
 
+      - name: Bound chat model output for integration tests
+        run: |
+          payload=$(jq -nc --arg model "$OLLAMA_CHAT_MODEL" \
+            '{model: "jdai-ci-chat", from: $model, parameters: {num_predict: 256}, stream: false}')
+          response=$(curl -fsS http://localhost:11434/api/create \
+            -H 'Content-Type: application/json' -d "$payload")
+          echo "$response" | jq -e '.status == "success" and (has("error") | not)'
+          echo "OLLAMA_CHAT_MODEL=jdai-ci-chat" >> "$GITHUB_ENV"
+
       - name: Verify models
         run: |
           echo "🔍 Available models:"
