@@ -31,6 +31,7 @@ jobs:
     permissions:
       contents: read
       checks: write
+      pull-requests: write
     services:
       ollama:
         image: mirror.gcr.io/ollama/ollama:latest
@@ -127,9 +128,6 @@ jobs:
           check_name: Integration Test Results
           comment_title: Integration Test Results
           comment_mode: always
-          # Do not block on failures — live-model integration tests are environment-
-          # dependent and may flake. Results are always posted to the PR for review.
-          thresholds: '{}'
 
       - name: Summary
         if: always()
