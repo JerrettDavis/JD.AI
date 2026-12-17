@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <!-- Build infrastructure -->
   <ItemGroup>
@@ -12,6 +13,8 @@
     <PackageVersion Include="Microsoft.SemanticKernel.Abstractions" Version="1.83.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
+    <!-- Pin the transitive 11.0.0 dependency above GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89. -->
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
   </ItemGroup>
   <!-- Application -->
   <ItemGroup>
