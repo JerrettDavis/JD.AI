@@ -70,6 +70,15 @@ jobs:
           --no-restore
           /p:ContinuousIntegrationBuild=true
 
+      - name: Verify stable packages
+        run: >
+          dotnet pack JD.AI.slnx
+          --configuration Release
+          --no-build
+          --output "${{ runner.temp }}/pack-check"
+          /p:ContinuousIntegrationBuild=true
+          /p:PublicRelease=true
+
       - name: Verify formatting
         run: >
           dotnet format JD.AI.slnx
