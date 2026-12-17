@@ -109,7 +109,7 @@ jobs:
             --no-build --configuration Release -- \
             --benchmark
 
-      # ── Validate model quality ────────────────────────────────────
+      # ── Validate training labels ──────────────────────────────────
       - name: Validate against Ollama
         id: validate
         env:
@@ -121,9 +121,17 @@ jobs:
             --model llama3.2:1b \
             --data src/JD.AI.Workflows/Models/ollama_training_data.jsonl
 
-          # Fail if more than 15% disagreement with Ollama
-          DISAGREEMENTS=$(cat validate_summary.txt 2>/dev/null || echo "0")
-          echo "Validation disagreements: $DISAGREEMENTS"
+          DISAGREEMENTS=$(cat validate_summary.txt)
+          TOTAL=$(awk 'NF { count++ } END { print count+0 }' src/JD.AI.Workflows/Models/ollama_training_data.jsonl)
+          if [[ ! "$DISAGREEMENTS" =~ ^[0-9]+$ ]] || (( TOTAL == 0 || DISAGREEMENTS > TOTAL )); then
+            echo "::error::Invalid training-label validation results"
+            exit 1
+          fi
+          echo "Training-label disagreements: $DISAGREEMENTS/$TOTAL"
+          if (( DISAGREEMENTS * 100 > TOTAL * 15 )); then
+            echo "::error::Training-label disagreements exceed 15%"
+            exit 1
+          fi
 
       # ── Commit model (optional) ────────────────────────────────────
       - name: Configure git
