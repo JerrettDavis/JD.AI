@@ -22,6 +22,7 @@ on:
 
   # Re-train when training data or tooling changes (paths)
   push:
+    branches: [main]
     paths:
       - "tools/JD.AI.Workflows.Training/**"
       - "src/JD.AI.Workflows/MlNetIntentClassifier.cs"
