@@ -74,9 +74,11 @@ updates:
   - package-ecosystem: "docker"
     directory: "/"
     ignore:
-      - dependency-name: "mcr.microsoft.com/dotnet/sdk"
+      - dependency-name: "dotnet/sdk"
+        versions: [">=11.0.0"]
         update-types: ["version-update:semver-major"]
-      - dependency-name: "mcr.microsoft.com/dotnet/aspnet"
+      - dependency-name: "dotnet/aspnet"
+        versions: [">=11.0.0"]
         update-types: ["version-update:semver-major"]
     schedule:
       interval: "weekly"
