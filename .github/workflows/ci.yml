@@ -162,7 +162,7 @@ jobs:
 
       - name: Add coverage summary to PR
         if: always() && github.event_name == 'pull_request'
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           recreate: true
           message: |
@@ -195,7 +195,7 @@ jobs:
 
       - name: Determine version (NBGV)
         id: nbgv
-        uses: dotnet/nbgv@5979065eb4eefc4a7aac13b1a0c757c2caf1902e # node24 (unreleased past v0.5.1; pin SHA until v0.5.2 ships)
+        uses: dotnet/nbgv@ba5eac0306c4a031ae0f702158bb15ca70033d2b # node24 (unreleased past v0.5.1; pin SHA until v0.5.2 ships)
         with:
           setAllVars: true
 
