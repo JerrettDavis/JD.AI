@@ -108,6 +108,34 @@ public sealed class GatewayConfigEndpointTests : IClassFixture<GatewayTestFactor
     }
 
     [Fact]
+    public void ConcurrentConfigWrites_PreserveBothSections()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"gateway-config-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """{"Gateway":{"Server":null,"RateLimit":null}}""");
+        try
+        {
+            var merge = typeof(GatewayConfigEndpoints)
+                .GetMethod("MergeConfigFile", BindingFlags.NonPublic | BindingFlags.Static)!
+                .MakeGenericMethod(typeof(string));
+
+            Parallel.For(0, 100, i =>
+            {
+                var name = i % 2 == 0 ? "Server" : "RateLimit";
+                merge.Invoke(null, [path, $"Gateway:{name}", name]);
+            });
+
+            using var json = JsonDocument.Parse(File.ReadAllText(path));
+            var gateway = json.RootElement.GetProperty("Gateway");
+            gateway.GetProperty("Server").GetString().Should().Be("Server");
+            gateway.GetProperty("RateLimit").GetString().Should().Be("RateLimit");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task GetStatus_WithOpenClawOverrides_ReturnsSortedOverrideChannels()
     {
         var update = new OpenClawGatewayConfig

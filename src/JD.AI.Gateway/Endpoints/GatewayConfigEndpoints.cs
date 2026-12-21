@@ -7,6 +7,8 @@ namespace JD.AI.Gateway.Endpoints;
 
 public static class GatewayConfigEndpoints
 {
+    private static readonly Lock ConfigFileLock = new();
+
     private static readonly System.Text.Json.JsonSerializerOptions CamelCaseOptions = new()
     {
         PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
@@ -481,17 +483,25 @@ public static class GatewayConfigEndpoints
     private static void WriteConfigSection<T>(IConfiguration root, string sectionPath, T value)
     {
         var appSettingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-        if (!File.Exists(appSettingsPath)) return;
+        MergeConfigFile(appSettingsPath, sectionPath, value);
+    }
 
-        var json = File.ReadAllText(appSettingsPath);
-        using var doc = System.Text.Json.JsonDocument.Parse(json);
-        using var ms = new MemoryStream();
-        using (var writer = new System.Text.Json.Utf8JsonWriter(ms, new System.Text.Json.JsonWriterOptions { Indented = true }))
+    private static void MergeConfigFile<T>(string appSettingsPath, string sectionPath, T value)
+    {
+        lock (ConfigFileLock)
         {
-            MergeSection(writer, doc.RootElement, sectionPath.Split(':'), 0, value);
-        }
+            if (!File.Exists(appSettingsPath)) return;
 
-        File.WriteAllBytes(appSettingsPath, ms.ToArray());
+            var json = File.ReadAllText(appSettingsPath);
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            using var ms = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(ms, new System.Text.Json.JsonWriterOptions { Indented = true }))
+            {
+                MergeSection(writer, doc.RootElement, sectionPath.Split(':'), 0, value);
+            }
+
+            File.WriteAllBytes(appSettingsPath, ms.ToArray());
+        }
     }
 
     private static void MergeSection<T>(
